@@ -18,7 +18,12 @@ uploads/
 frontend/node_modules/
 frontend/.next/
 frontend/out/
+*.tsbuildinfo
 npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
 
 .vercel
 .env*

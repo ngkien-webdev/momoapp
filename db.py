@@ -18,7 +18,12 @@ def is_postgres() -> bool:
 
 
 def get_db_path() -> str:
-    return os.environ.get("DB_PATH", "data.db")
+    db_path = os.environ.get("DB_PATH", "").strip()
+    if db_path:
+        return db_path
+    if os.environ.get("VERCEL"):
+        return "/tmp/data.db"
+    return "data.db"
 
 
 class _PGCursorProxy:
