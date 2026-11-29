@@ -1,0 +1,8 @@
+# Full local / Docker / CI requirements (adds Underthesea, Microsoft Presidio, Pandas, NumPy, Pytest)
+-r requirements.txt
+underthesea
+presidio-analyzer
+presidio-anonymizer
+pandas
+numpy
+pytest

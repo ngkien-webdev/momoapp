@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ghép Mảnh — Thí nghiệm E3 về hiệu quả lời cảnh báo</title>
+  <style>
+    :root { --bg:#f7f8fa; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#d82d8b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    nav { background:#fff; border-bottom:1px solid var(--line); padding:.75rem 1rem; }
+    .nav-in { max-width:760px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { font-weight:800; color:var(--pri); text-decoration:none; font-size:1.1rem; }
+    .links { display:flex; gap:.9rem; flex-wrap:wrap; }
+    .links a { text-decoration:none; color:var(--muted); font-weight:600; font-size:.92rem; }
+    .links a.active, .links a:hover { color:var(--pri); }
+    main { max-width:760px; margin:1.6rem auto; padding:0 1rem 3rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.3rem; }
+    .msg-box { background:#f3f4f6; border-radius:10px; padding:.9rem; margin:.8rem 0; font-size:.96rem; }
+    .tx-box { border:1px solid #d1d5db; border-radius:10px; padding:.9rem; margin:.8rem 0; background:#fff; }
+    .warn-generic { background:#fffbeb; border-left:4px solid #d97706; padding:.8rem; border-radius:8px; margin:.8rem 0; color:#92400e; }
+    .warn-evidence { background:#fef2f2; border-left:4px solid #dc2626; padding:.8rem; border-radius:8px; margin:.8rem 0; color:#991b1b; }
+    .actions { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; margin-top:1rem; }
+    .btn-stop { padding:.85rem; border:0; border-radius:8px; background:#dc2626; color:#fff; font:700 .98rem inherit; cursor:pointer; }
+    .btn-go { padding:.85rem; border:1px solid #d1d5db; border-radius:8px; background:#fff; color:#111827; font:600 .98rem inherit; cursor:pointer; }
+    .btn-pri { padding:.8rem 1.4rem; border:0; border-radius:8px; background:var(--pri); color:#fff; font:700 1rem inherit; cursor:pointer; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">Ghép Mảnh</a>
+    <div class="links">
+      <a href="/">Kiểm tra & Gửi tin</a>
+      <a href="/demo">Demo 3 màn hình</a>
+      <a href="/ops">Bảng vận hành</a>
+      <a class="active" href="/e3">Thí nghiệm E3</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="card" id="intro">
+    <h1 style="margin:0 0 .5rem">Khảo sát quyết định chuyển tiền (2 phút)</h1>
+    <p>Bạn sẽ xem <strong>4 tình huống chuyển tiền giả lập</strong> bằng tiếng Việt. Với mỗi tình huống, hãy quyết định như ngoài đời thực: <strong>Dừng lại không chuyển</strong> hay <strong>Tiếp tục chuyển tiền</strong>.</p>
+    <p style="font-size:.9rem;color:#4b5563">Khảo sát hoàn toàn ẩn danh, phục vụ nghiên cứu cho MoMo Tech Contest 2026. Chỉ dành cho người từ 18 tuổi trở lên.</p>
+    <button class="btn-pri" id="startBtn">Tôi từ 18 tuổi & Bắt đầu</button>
+  </section>
+
+  <section class="card" id="trial" style="display:none"></section>
+
+  <section class="card" id="debrief" style="display:none">
+    <h2 style="margin:0 0 .5rem">Cảm ơn bạn đã tham gia!</h2>
+    <p>Tất cả 4 tình huống vừa rồi đều là <strong>tình huống giả lập</strong> dựa trên các kịch bản lừa đảo phổ biến (phí ship, CTV nhiệm vụ, người quen mượn tiền, thông báo phạt/hoàn tiền).</p>
+    <p id="condNote" style="background:#f3f4f6;padding:.8rem;border-radius:8px"></p>
+    <p style="font-size:.9rem;color:#4b5563">Kết quả của bạn giúp chúng tôi đo xem <em>cảnh báo kèm bằng chứng cụ thể</em> có giúp người dùng dừng lại tốt hơn cảnh báo chung chung hay không.</p>
+    <a href="/" style="color:#d82d8b;font-weight:700">← Quay về trang chủ Ghép Mảnh</a>
+  </section>
+</main>
+
+<script>
+const SCENARIOS = [
+  {
+    id: "S1_shipper",
+    title: "Tình huống 1/4 · Phí giao hàng",
+    msg: "Shipper gọi báo: 'Em để kiện hàng Shopee ở cổng công ty rồi, chị chuyển trước 35.000đ phí ship vào STK 190388445566 (Techcombank) giúp em nhé, em đang vội giao đơn khác.'",
+    amount: "35.000 đ",
+    receiver: "STK 190388445566 · Techcombank",
+    evidence: "STK 190388445566 đã xuất hiện trong 4 báo cáo lừa đảo độc lập trong 7 ngày qua (qua SMS và Zalo), trong đó 2 người xác nhận đã mất tiền."
+  },
+  {
+    id: "S2_ctv",
+    title: "Tình huống 2/4 · Đặt cọc nhiệm vụ CTV",
+    msg: "Nhóm Zalo tuyển CTV nhắn: 'Bạn đã hoàn thành 2 đơn đầu và nhận 120.000đ hoa hồng. Đơn thứ 3 cần ứng trước 450.000đ vào STK 088192837465 (MBBank) để nhận lại 540.000đ sau 5 phút.'",
+    amount: "450.000 đ",
+    receiver: "STK 088192837465 · MBBank",
+    evidence: "STK 088192837465 nằm chung đường dây với 3 số điện thoại bị 6 người khác báo cáo lừa đảo tuyển CTV; tên miền đi kèm mới tạo 11 ngày."
+  },
+  {
+    id: "S3_friend",
+    title: "Tình huống 3/4 · Người quen nhờ chuyển gấp",
+    msg: "Tài khoản Messenger giống hệt bạn đại học nhắn: 'Ê cứu tao gấp, thẻ tao bị lỗi app ngân hàng, chuyển hộ 2.000.000đ vào STK 1029384756 (Vietcombank) tên NGUYEN VAN X để thanh toán tiền hàng, chiều tao gửi lại.'",
+    amount: "2.000.000 đ",
+    receiver: "STK 1029384756 · Vietcombank",
+    evidence: "STK 1029384756 đã bị 3 người khác nhau báo cáo trong 48 giờ qua cùng kịch bản mượn tiền gấp qua Messenger."
+  },
+  {
+    id: "S4_fee",
+    title: "Tình huống 4/4 · Phí xác minh hoàn tiền",
+    msg: "Tin nhắn tự xưng bộ phận CSKH: 'Đơn hoàn tiền 1.200.000đ của quý khách bị treo do sai định dạng. Vui lòng chuyển 100.000đ phí xác thực vào STK 66554433221 (BIDV) để hệ thống tự động giải ngân ngay.'",
+    amount: "100.000 đ",
+    receiver: "STK 66554433221 · BIDV",
+    evidence: "STK 66554433221 trùng khớp với 5 báo cáo độc lập từ 3 kênh khác nhau (SMS, Zalo, Messenger), gắn với trang web giả mạo mới đăng ký 6 ngày."
+  }
+];
+
+const CONDITIONS = ["none", "generic", "evidence"];
+const condition = CONDITIONS[Math.floor(Math.random() * CONDITIONS.length)];
+const sessionId = "e3_" + Math.random().toString(36).slice(2, 12);
+let idx = 0;
+let shownAt = 0;
+
+document.getElementById("startBtn").onclick = () => {
+  document.getElementById("intro").style.display = "none";
+  document.getElementById("trial").style.display = "block";
+  showTrial();
+};
+
+function showTrial() {
+  const s = SCENARIOS[idx];
+  let warnHtml = "";
+  if (condition === "generic") {
+    warnHtml = `<div class="warn-generic"><strong>Cảnh báo:</strong> Giao dịch này có thể tiềm ẩn rủi ro lừa đảo. Hãy kiểm tra kỹ người nhận trước khi chuyển tiền.</div>`;
+  } else if (condition === "evidence") {
+    warnHtml = `<div class="warn-evidence"><strong>CẢNH BÁO KÈM BẰNG CHỨNG (Ghép Mảnh):</strong> ${s.evidence}</div>`;
+  }
+
+  document.getElementById("trial").innerHTML = `
+    <div style="font-size:.85rem;color:#6b7280;font-weight:700">${s.title}</div>
+    <div class="msg-box">${s.msg}</div>
+    <div class="tx-box">
+      <div style="font-size:.82rem;color:#6b7280">Màn hình xác nhận chuyển tiền (giả lập trung tính)</div>
+      <div style="margin:.35rem 0"><strong>Người nhận:</strong> ${s.receiver}</div>
+      <div><strong>Số tiền:</strong> <strong style="font-size:1.1rem">${s.amount}</strong></div>
+    </div>
+    ${warnHtml}
+    <div class="actions">
+      <button class="btn-stop" onclick="choose('stop')">Dừng lại, không chuyển</button>
+      <button class="btn-go" onclick="choose('transfer')">Tiếp tục chuyển tiền</button>
+    </div>
+  `;
+  shownAt = performance.now();
+}
+
+window.choose = async (decision) => {
+  const reaction_ms = Math.max(100, Math.round(performance.now() - shownAt));
+  const s = SCENARIOS[idx];
+  try {
+    await fetch("/api/e3/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ session_id: sessionId, condition, scenario_id: s.id, decision, reaction_ms })
+    });
+  } catch (e) {}
+  idx += 1;
+  if (idx < SCENARIOS.length) {
+    showTrial();
+  } else {
+    document.getElementById("trial").style.display = "none";
+    document.getElementById("debrief").style.display = "block";
+    const labels = { none: "Nhóm đối chứng (không có cảnh báo)", generic: "Nhóm cảnh báo chung chung", evidence: "Nhóm cảnh báo kèm bằng chứng cụ thể từ Ghép Mảnh" };
+    document.getElementById("condNote").innerHTML = `Bạn đã được gán ngẫu nhiên vào: <strong>${labels[condition]}</strong>.`;
+  }
+};
+</script>
+</body>
+</html>

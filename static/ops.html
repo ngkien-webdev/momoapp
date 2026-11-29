@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ghép Mảnh — Bảng điều phối vận hành</title>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    :root { --bg:#f7f8fa; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#d82d8b; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:14.5px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    nav { background:#fff; border-bottom:1px solid var(--line); padding:.75rem 1rem; }
+    .nav-in { max-width:1160px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { font-weight:800; color:var(--pri); text-decoration:none; font-size:1.1rem; }
+    .links { display:flex; gap:.9rem; flex-wrap:wrap; }
+    .links a { text-decoration:none; color:var(--muted); font-weight:600; font-size:.92rem; }
+    .links a.active, .links a:hover { color:var(--pri); }
+    main { max-width:1160px; margin:1.4rem auto; padding:0 1rem 3rem; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.1rem; margin-bottom:1rem; }
+    .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:.8rem; margin-bottom:1rem; }
+    @media (max-width:760px){ .kpis { grid-template-columns:repeat(2,1fr); } }
+    .kpi { background:#fff; border:1px solid var(--line); border-radius:10px; padding:.9rem; }
+    .kpi .v { font-size:1.6rem; font-weight:800; color:var(--pri); }
+    .kpi .l { font-size:.82rem; color:var(--muted); }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:.6rem .5rem; border-bottom:1px solid var(--line); vertical-align:top; }
+    th { font-size:.8rem; text-transform:uppercase; color:var(--muted); }
+    tr:hover { background:#f9fafb; cursor:pointer; }
+    .pill { display:inline-block; background:#f3f4f6; border:1px solid #e5e7eb; border-radius:6px; padding:.15rem .45rem; margin:.1rem .2rem .1rem 0; font-family:ui-monospace,Consolas,monospace; font-size:.8rem; }
+    .pill.shared { background:#fef2f2; border-color:#fecaca; color:#b91c1c; font-weight:700; }
+    #net { width:100%; height:360px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .btn { padding:.5rem .9rem; border:0; border-radius:8px; background:var(--pri); color:#fff; font:600 .88rem inherit; cursor:pointer; }
+    .btn-o { padding:.5rem .9rem; border:1px solid #d1d5db; border-radius:8px; background:#fff; color:var(--ink); font:600 .88rem inherit; cursor:pointer; }
+    .login-row { display:flex; gap:.6rem; flex-wrap:wrap; align-items:center; }
+    input { padding:.5rem .65rem; border:1px solid #d1d5db; border-radius:8px; font:inherit; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">Ghép Mảnh</a>
+    <div class="links">
+      <a href="/">Kiểm tra & Gửi tin</a>
+      <a href="/demo">Demo 3 màn hình</a>
+      <a class="active" href="/ops">Bảng vận hành</a>
+      <a href="/e3">Thí nghiệm E3</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="card" id="loginCard">
+    <h2 style="margin:0 0 .4rem">Đăng nhập Đội vận hành (Ops Dashboard)</h2>
+    <p style="margin:0 0 .7rem;color:#4b5563;font-size:.9rem">Tài khoản dùng thử cho ban giám khảo: <code>giamkhao</code> / <code>ghepmanh2026</code></p>
+    <div class="login-row">
+      <input id="u" value="giamkhao" placeholder="Tài khoản">
+      <input id="p" type="password" value="ghepmanh2026" placeholder="Mật khẩu">
+      <button class="btn" id="loginBtn">Mở bảng điều phối</button>
+      <span id="loginErr" style="color:#dc2626;font-weight:600"></span>
+    </div>
+  </section>
+
+  <div id="dash" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem;margin-bottom:.8rem">
+      <h1 style="margin:0;font-size:1.3rem">Đồ thị đường dây & Ưu tiên xử lý</h1>
+      <div style="display:flex;gap:.5rem">
+        <button class="btn-o" id="refreshBtn">Làm mới</button>
+        <button class="btn-o" id="csvBtn">Xuất CSV thực thể</button>
+        <button class="btn-o" id="jsonBtn">Xuất JSON feed</button>
+      </div>
+    </div>
+
+    <div class="kpis" id="kpis"></div>
+
+    <section class="card">
+      <h3 style="margin:0 0 .5rem">Đồ thị ghép mảnh (nhấn giữ kéo để khám phá)</h3>
+      <div id="net"></div>
+    </section>
+
+    <section class="card">
+      <h3 style="margin:0 0 .6rem">Danh sách cụm đường dây theo độ ưu tiên</h3>
+      <div style="overflow-x:auto">
+        <table>
+          <thead>
+            <tr><th>Cụm</th><th>Số tin</th><th>Kênh</th><th>Mất tiền</th><th>Ưu tiên</th><th>Thực thể chung (nối cụm)</th></tr>
+          </thead>
+          <tbody id="tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" id="detailCard" style="display:none"></section>
+  </div>
+</main>
+
+<script>
+let authHeader = "";
+let lastData = null;
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+async function loadOps() {
+  const r = await fetch("/api/ops/clusters", { headers: { Authorization: authHeader } });
+  if (r.status === 401) {
+    document.getElementById("loginErr").textContent = "Sai tài khoản hoặc mật khẩu.";
+    return;
+  }
+  lastData = await r.json();
+  document.getElementById("loginCard").style.display = "none";
+  document.getElementById("dash").style.display = "block";
+  renderDash(lastData);
+}
+
+document.getElementById("loginBtn").onclick = () => {
+  const u = document.getElementById("u").value;
+  const p = document.getElementById("p").value;
+  authHeader = "Basic " + btoa(u + ":" + p);
+  loadOps();
+};
+document.getElementById("refreshBtn").onclick = loadOps;
+
+async function downloadExport(fmt) {
+  const r = await fetch(`/api/ops/export?format=${fmt}`, { headers: { Authorization: authHeader } });
+  const blob = await r.blob();
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `ghep-manh-entities.${fmt}`;
+  a.click();
+}
+document.getElementById("csvBtn").onclick = () => downloadExport("csv");
+document.getElementById("jsonBtn").onclick = () => downloadExport("json");
+
+function renderDash(d) {
+  const s = d.stats;
+  document.getElementById("kpis").innerHTML = `
+    <div class="kpi"><div class="v">${s.total_reports}</div><div class="l">Tổng tin hợp lệ</div></div>
+    <div class="kpi"><div class="v">${s.total_clusters}</div><div class="l">Tổng số cụm</div></div>
+    <div class="kpi"><div class="v">${s.multi_report_clusters} (${s.pct_multi_report_clusters}%)</div><div class="l">Cụm ghép từ ≥ 2 người (E1)</div></div>
+    <div class="kpi"><div class="v">${s.total_entities || 0}</div><div class="l">Thực thể duy nhất</div></div>
+  `;
+
+  const tb = document.getElementById("tbody");
+  tb.innerHTML = d.clusters.map((c, i) => `
+    <tr data-i="${i}">
+      <td><strong>${esc(c.cluster_id)}</strong></td>
+      <td>${c.report_count}</td>
+      <td>${esc(c.channels.join(", "))}</td>
+      <td>${c.lost_money_count}</td>
+      <td><strong>${c.priority_score}</strong></td>
+      <td>${(c.shared_entities.length ? c.shared_entities : c.all_entities.slice(0,3)).map(e =>
+        `<span class="pill ${e.report_count >= 2 ? 'shared' : ''}">${esc(e.type)}: ${esc(e.value)} (${e.report_count})</span>`
+      ).join("")}</td>
+    </tr>
+  `).join("");
+
+  tb.querySelectorAll("tr").forEach(tr => {
+    tr.onclick = () => showDetail(d.clusters[Number(tr.dataset.i)]);
+  });
+
+  const nodes = new vis.DataSet(d.graph.nodes.map(n => ({
+    id: n.id,
+    label: n.label,
+    title: n.title || n.label,
+    shape: n.group === "report" ? "box" : "ellipse",
+    color: n.shared ? { background: "#dc2626", border: "#991b1b" }
+         : (n.group === "report" ? { background: "#eff6ff", border: "#2563eb" } : { background: "#f3f4f6", border: "#6b7280" }),
+    font: { color: n.shared ? "#ffffff" : "#111827" }
+  })));
+  const edges = new vis.DataSet(d.graph.edges.map(e => ({ from: e.from, to: e.to })));
+  new vis.Network(document.getElementById("net"), { nodes, edges }, { physics: { stabilization: true } });
+}
+
+function showDetail(c) {
+  const box = document.getElementById("detailCard");
+  box.style.display = "block";
+  box.innerHTML = `
+    <h3 style="margin:0 0 .5rem">Chi tiết cụm ${esc(c.cluster_id)} — ${c.report_count} báo cáo (Ưu tiên: ${c.priority_score})</h3>
+    <div style="margin-bottom:.7rem"><strong>Tất cả thực thể:</strong><br>${c.all_entities.map(e =>
+      `<span class="pill ${e.report_count >= 2 ? 'shared' : ''}">${esc(e.type)}: ${esc(e.value)} (${e.report_count} tin)</span>`
+    ).join("")}</div>
+    <strong>Các tin nhắn ẩn danh trong cụm:</strong>
+    ${c.reports.map(r => `<div style="padding:.55rem;border:1px solid #e5e7eb;border-radius:8px;margin:.4rem 0;background:#f9fafb">
+      <div style="font-size:.82rem;color:#6b7280">Tin #${r.id} · ${esc(r.channel)} · Rủi ro: <strong>${esc(r.risk_level || "n/a")}</strong></div>
+      <div>${esc(r.snippet)}</div>
+    </div>`).join("")}
+  `;
+  box.scrollIntoView({ behavior: "smooth" });
+}
+</script>
+</body>
+</html>

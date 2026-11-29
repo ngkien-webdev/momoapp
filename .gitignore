@@ -1,0 +1,25 @@
+# Secrets & local env (NEVER commit API keys!)
+.env
+.env.local
+.vercel
+frontend/.env.local
+
+# Python & SQLite
+__pycache__/
+*.pyc
+.pytest_cache/
+*.db
+*.db-wal
+*.db-shm
+data/
+uploads/
+
+# Next.js & Node
+frontend/node_modules/
+frontend/.next/
+frontend/out/
+npm-debug.log*
+
+.vercel
+.env*
+!.env.example

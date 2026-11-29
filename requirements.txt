@@ -1,0 +1,11 @@
+# Lean runtime requirements (fits cleanly within Vercel's 250MB Python Serverless limit)
+fastapi
+uvicorn
+httpx
+python-dotenv
+python-multipart
+langgraph
+networkx
+rapidfuzz
+psycopg[binary]
+sentry-sdk

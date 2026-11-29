@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg-cream: #fcfaf8;
+  --bg-sand: #faf8f2;
+  --bg-peach: #faf2e9;
+  --ink: #1d1916;
+  --ink-muted: #69605a;
+  --border-stone: #e8e3dd;
+  --cam-700: #b3530f;
+  --cam-800: #8b400e;
+  --cam-100: #feeddc;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    background-color: var(--bg-cream);
+    color: var(--ink);
+  }
+  *:focus-visible {
+    outline: 2px solid var(--cam-700);
+    outline-offset: 2px;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-sand);
+}
+::-webkit-scrollbar-thumb {
+  background: #d6cec5;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b8aea3;
+}
+
+.hero-warm {
+  background:
+    radial-gradient(circle at 82% 24%, #fef4eb 0%, transparent 48%),
+    radial-gradient(circle at 15% 80%, #fef5ef 0%, transparent 45%),
+    #fcfaf8;
+}
+
+.editorial-card {
+  background: #ffffff;
+  border: 1px solid #e8e3dd;
+  box-shadow:
+    0 1px 2px rgba(29, 25, 22, 0.04),
+    0 8px 24px rgba(29, 25, 22, 0.055);
+}

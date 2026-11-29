@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ghép Mảnh — Demo 3 màn hình</title>
+  <script src="https://unpkg.com/vis-network/standalone/umd/vis-network.min.js"></script>
+  <style>
+    :root { --bg:#f7f8fa; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#d82d8b; --pri-d:#b01e6e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    nav { background:#fff; border-bottom:1px solid var(--line); padding:.75rem 1rem; }
+    .nav-in { max-width:1100px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { font-weight:800; color:var(--pri); text-decoration:none; font-size:1.1rem; }
+    .links { display:flex; gap:.9rem; flex-wrap:wrap; }
+    .links a { text-decoration:none; color:var(--muted); font-weight:600; font-size:.92rem; }
+    .links a.active, .links a:hover { color:var(--pri); }
+    main { max-width:1100px; margin:1.5rem auto; padding:0 1rem 3rem; }
+    .grid3 { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; }
+    @media (max-width:860px){ .grid3 { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1rem; }
+    textarea { width:100%; min-height:7.5rem; padding:.55rem; border:1px solid #d1d5db; border-radius:8px; font:inherit; font-size:.92rem; }
+    .btn { display:block; margin:1.25rem auto; padding:.85rem 2rem; border:0; border-radius:999px; background:var(--pri); color:#fff; font:700 1.05rem inherit; cursor:pointer; box-shadow:0 4px 12px rgba(216,45,139,.25); }
+    .btn:hover { background:var(--pri-d); }
+    .btn:disabled { opacity:.6; }
+    #net { width:100%; height:360px; border:1px solid var(--line); border-radius:10px; background:#fff; }
+    .reveal { margin-top:1.2rem; display:none; }
+    .shared-banner { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; padding:1rem; border-radius:10px; margin-bottom:1rem; }
+    .pill { display:inline-block; background:#dc2626; color:#fff; border-radius:6px; padding:.2rem .55rem; margin:.2rem .3rem 0 0; font-family:ui-monospace,Consolas,monospace; font-size:.86rem; font-weight:700; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">Ghép Mảnh</a>
+    <div class="links">
+      <a href="/">Kiểm tra & Gửi tin</a>
+      <a class="active" href="/demo">Demo 3 màn hình</a>
+      <a href="/ops">Bảng vận hành</a>
+      <a href="/e3">Thí nghiệm E3</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <h1 style="margin:0 0 .35rem">Khoảnh khắc Ghép Mảnh: 3 người khác nhau, 1 đường dây chung</h1>
+  <p style="margin:0 0 1.1rem;color:#4b5563">Mỗi ô là một tin nhắn riêng lẻ — đứng một mình rất dễ khiến người nhận chủ quan. Bấm <strong>Ghép Mảnh bằng AI</strong> để điều tra viên trích thực thể và nối đồ thị. <em>(Bạn có thể sửa nội dung 3 ô để thử trực tiếp.)</em></p>
+
+  <div class="grid3">
+    <div class="card">
+      <strong>Người #1 · Kênh SMS</strong>
+      <p style="font-size:.84rem;color:#6b7280;margin:.25rem 0 .5rem">Tin nhắn giao hàng, số tiền nhỏ</p>
+      <textarea id="m1">Em giao đơn hàng của anh/chị ở cổng mà gọi không nghe máy. Anh/chị chuyển tạm phí ship 28.000đ vào STK 190388445566 Techcombank rồi nhắn Zalo 0912.345.678 em gửi hàng lại nhé.</textarea>
+    </div>
+    <div class="card">
+      <strong>Người #2 · Kênh Zalo</strong>
+      <p style="font-size:.84rem;color:#6b7280;margin:.25rem 0 .5rem">Tin tuyển CTV làm nhiệm vụ online</p>
+      <textarea id="m2">Chào bạn, bên mình tuyển CTV đánh giá sản phẩm tại nhà thu nhập 300k/ngày. Bạn đăng ký nhận nhiệm vụ tại https://shopee-ctv-vn.xyz/reg hoặc gọi hỗ trợ 0912 345 678.</textarea>
+    </div>
+    <div class="card">
+      <strong>Người #3 · Kênh Messenger</strong>
+      <p style="font-size:.84rem;color:#6b7280;margin:.25rem 0 .5rem">Tin hỗ trợ mở khóa / hoàn tiền</p>
+      <textarea id="m3">Tài khoản của bạn bị tạm giữ khoản hoàn tiền 1.500.000đ. Vui lòng xác minh lại tại shopee-ctv-vn.xyz/xacminh và nộp phí kích hoạt vào tài khoản 190388445566 (TCB).</textarea>
+    </div>
+  </div>
+
+  <button class="btn" id="runBtn">Ghép Mảnh bằng AI</button>
+
+  <section class="reveal" id="reveal">
+    <div class="shared-banner" id="banner"></div>
+    <div id="net"></div>
+  </section>
+</main>
+
+<script>
+const runBtn = document.getElementById("runBtn");
+const reveal = document.getElementById("reveal");
+const banner = document.getElementById("banner");
+
+runBtn.onclick = async () => {
+  runBtn.disabled = true;
+  runBtn.textContent = "Đang trích thực thể & nối đồ thị...";
+  try {
+    const messages = [m1.value, m2.value, m3.value];
+    const r = await fetch("/api/demo/merge", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ messages })
+    });
+    const j = await r.json();
+    reveal.style.display = "block";
+    if (j.shared_entities && j.shared_entities.length) {
+      const pills = j.shared_entities.map(s => `<span class="pill">${s.type.toUpperCase()}: ${s.value} (Người #${s.messages.join(", #")})</span>`).join("");
+      banner.innerHTML = `<strong>ĐÃ LỘ ĐƯỜNG DÂY CHUNG!</strong> AI phát hiện <strong>${j.shared_entities.length} thực thể</strong> nối liền các tin nhắn riêng lẻ:<br>${pills}`;
+    } else {
+      banner.innerHTML = "Không tìm thấy thực thể trùng khớp giữa 3 tin nhắn này.";
+    }
+    drawGraph(j.graph);
+  } catch (err) {
+    reveal.style.display = "block";
+    banner.textContent = "Lỗi khi gọi API ghép mảnh.";
+  } finally {
+    runBtn.disabled = false;
+    runBtn.textContent = "Ghép Mảnh bằng AI";
+  }
+};
+
+function drawGraph(g) {
+  const nodes = new vis.DataSet(g.nodes.map(n => ({
+    id: n.id,
+    label: n.label,
+    title: n.title || n.label,
+    shape: n.group === "report" ? "box" : "ellipse",
+    color: n.shared ? { background: "#dc2626", border: "#991b1b" }
+         : (n.group === "report" ? { background: "#eff6ff", border: "#2563eb" } : { background: "#f3f4f6", border: "#6b7280" }),
+    font: { color: n.shared ? "#ffffff" : "#111827", bold: !!n.shared }
+  })));
+  const edges = new vis.DataSet(g.edges.map(e => ({ from: e.from, to: e.to, width: 2, color: "#9ca3af" })));
+  new vis.Network(document.getElementById("net"), { nodes, edges }, {
+    physics: { stabilization: true },
+    interaction: { hover: true }
+  });
+}
+</script>
+</body>
+</html>

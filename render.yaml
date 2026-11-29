@@ -1,0 +1,35 @@
+services:
+  - type: web
+    name: ghep-manh
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    envVars:
+      - key: MISTRAL_MODEL
+        value: ministral-14b-2512
+      - key: MISTRAL_FALLBACK_MODELS
+        value: ministral-8b-2512,ministral-3b-2512
+      - key: MISTRAL_OCR_MODEL
+        value: mistral-ocr-latest
+      - key: LLM_BUDGET_PER_MIN
+        value: "10"
+      # Judge account is public by design and only sees demo data.
+      - key: JUDGE_USER
+        value: giamkhao
+      - key: JUDGE_PASS
+        value: ghepmanh2026
+      # Secrets: set these in the Render dashboard, never in this file.
+      - key: OPS_USER
+        sync: false
+      - key: OPS_PASS
+        sync: false
+      - key: MISTRAL_API_KEY
+        sync: false
+      - key: MISTRAL_BACKUP_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: SENTRY_DSN
+        sync: false

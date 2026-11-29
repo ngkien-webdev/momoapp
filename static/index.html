@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Ghép Mảnh — Kiểm tra & Gửi tin nhắn nghi ngờ lừa đảo</title>
+  <style>
+    :root { --bg:#f7f8fa; --card:#fff; --ink:#111827; --muted:#4b5563; --line:#e5e7eb; --pri:#d82d8b; --pri-d:#b01e6e; --high:#dc2626; --med:#d97706; --low:#059669; }
+    * { box-sizing:border-box; }
+    body { margin:0; font:15px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+    nav { background:#fff; border-bottom:1px solid var(--line); padding:.75rem 1rem; position:sticky; top:0; z-index:10; }
+    .nav-in { max-width:960px; margin:0 auto; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .brand { font-weight:800; color:var(--pri); text-decoration:none; font-size:1.1rem; }
+    .links { display:flex; gap:.9rem; flex-wrap:wrap; }
+    .links a { text-decoration:none; color:var(--muted); font-weight:600; font-size:.92rem; }
+    .links a.active, .links a:hover { color:var(--pri); }
+    main { max-width:960px; margin:1.5rem auto; padding:0 1rem 3rem; display:grid; grid-template-columns:1.05fr .95fr; gap:1.25rem; align-items:start; }
+    @media (max-width:820px){ main { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.25rem; box-shadow:0 1px 2px rgba(0,0,0,.03); }
+    h1 { margin:.1rem 0 .4rem; font-size:1.35rem; }
+    h2 { margin:0 0 .6rem; font-size:1.05rem; }
+    .sub { color:var(--muted); font-size:.92rem; margin:0 0 1rem; }
+    label { display:block; margin:.85rem 0 .3rem; font-weight:600; font-size:.92rem; }
+    textarea, select, input[type=date], input[type=file] { width:100%; padding:.6rem .7rem; border:1px solid #d1d5db; border-radius:8px; font:inherit; background:#fff; }
+    textarea { min-height:8.5rem; resize:vertical; }
+    .row2 { display:grid; grid-template-columns:1fr 1fr; gap:.75rem; }
+    .chk { display:flex; gap:.5rem; align-items:flex-start; font-weight:400; font-size:.88rem; color:var(--muted); margin-top:.65rem; }
+    .btn { margin-top:1rem; width:100%; padding:.75rem 1.2rem; border:0; border-radius:8px; background:var(--pri); color:#fff; font:600 1rem inherit; cursor:pointer; }
+    .btn:hover { background:var(--pri-d); }
+    .btn:disabled { opacity:.6; cursor:not-allowed; }
+    .btn-sec { margin-top:.45rem; padding:.45rem .8rem; border:1px solid #d1d5db; border-radius:8px; background:#f9fafb; color:var(--ink); font:600 .86rem inherit; cursor:pointer; }
+    .badge { display:inline-block; padding:.22rem .6rem; border-radius:999px; font-size:.8rem; font-weight:700; color:#fff; }
+    .b-high { background:var(--high); } .b-medium { background:var(--med); } .b-low { background:var(--low); }
+    .pill { display:inline-block; background:#f3f4f6; border:1px solid #e5e7eb; border-radius:6px; padding:.2rem .5rem; margin:.2rem .25rem .2rem 0; font-size:.84rem; font-family:ui-monospace,Consolas,monospace; }
+    .ev { padding:.6rem .75rem; border-left:3px solid var(--med); background:#fffbeb; border-radius:6px; margin:.45rem 0; font-size:.9rem; }
+    .ev.high { border-left-color:var(--high); background:#fef2f2; }
+    .ev.info { border-left-color:#3b82f6; background:#eff6ff; }
+    .sim-box { margin-top:1rem; border:1px dashed #9ca3af; border-radius:10px; padding:.9rem; background:#f9fafb; }
+    .sim-title { font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--muted); font-weight:700; margin-bottom:.4rem; }
+    .disc { margin-top:.85rem; font-size:.82rem; color:var(--muted); border-top:1px solid var(--line); padding-top:.65rem; }
+    .status { margin-top:.7rem; font-size:.9rem; font-weight:600; }
+  </style>
+</head>
+<body>
+<nav>
+  <div class="nav-in">
+    <a class="brand" href="/">Ghép Mảnh</a>
+    <div class="links">
+      <a class="active" href="/">Kiểm tra & Gửi tin</a>
+      <a href="/demo">Demo 3 màn hình</a>
+      <a href="/ops">Bảng vận hành</a>
+      <a href="/e3">Thí nghiệm E3</a>
+    </div>
+  </div>
+</nav>
+
+<main>
+  <section class="card">
+    <h1>Gửi tin nhắn nghi ngờ lừa đảo</h1>
+    <p class="sub">Mỗi người chỉ thấy một mảnh — ghép lại mới lộ đường dây. Tin nhắn được <strong>ẩn danh hoàn toàn</strong> (tự động che OTP, email, CCCD) để phục vụ dự thi MoMo Tech Contest 2026.</p>
+
+    <form id="f">
+      <label for="img">Tải ảnh chụp màn hình (tùy chọn — tự động đọc chữ bằng Mistral OCR)</label>
+      <input type="file" id="img" accept="image/png,image/jpeg,image/webp">
+      <div id="ocrStatus" class="status" style="color:#4b5563"></div>
+
+      <label for="text">Nội dung tin nhắn</label>
+      <textarea id="text" required minlength="10" maxlength="5000" placeholder="Dán tin nhắn SMS, Zalo, Messenger hoặc nội dung vừa đọc từ ảnh..."></textarea>
+
+      <div class="row2">
+        <div>
+          <label for="ch">Kênh nhận</label>
+          <select id="ch">
+            <option>SMS</option><option>Zalo</option><option>Messenger</option><option>Cuộc gọi</option><option>Khác</option>
+          </select>
+        </div>
+        <div>
+          <label for="d">Ngày nhận (tùy chọn)</label>
+          <input type="date" id="d">
+        </div>
+      </div>
+
+      <label for="l">Bạn có bị mất tiền không? (tùy chọn)</label>
+      <select id="l">
+        <option value="">Không trả lời</option>
+        <option value="1">Có</option>
+        <option value="0">Không</option>
+      </select>
+
+      <label class="chk"><input type="checkbox" id="a" required> Tôi xác nhận từ 18 tuổi trở lên.</label>
+      <label class="chk"><input type="checkbox" id="k" required> Tôi đồng ý cho dùng tin nhắn này ẩn danh cho mục đích nghiên cứu & dự thi (lưu đến 31/12/2026). Không thu thập tên hay SĐT người gửi.</label>
+
+      <button class="btn" id="submitBtn">Phân tích & Ghép Mảnh</button>
+      <div id="m" class="status"></div>
+    </form>
+  </section>
+
+  <section class="card" id="resultCard">
+    <h2>Hồ sơ phân tích & Cảnh báo</h2>
+    <p class="sub" id="emptyHint">Sau khi gửi tin, điều tra viên AI sẽ trích thực thể, tra cứu thụ động (tuổi tên miền, định dạng STK, đầu số) và đối chiếu với các báo cáo độc lập khác trong hệ thống.</p>
+    <div id="resBody" style="display:none"></div>
+  </section>
+</main>
+
+<script>
+const f = document.getElementById("f");
+const imgInput = document.getElementById("img");
+const ocrStatus = document.getElementById("ocrStatus");
+const textEl = document.getElementById("text");
+const submitBtn = document.getElementById("submitBtn");
+const mEl = document.getElementById("m");
+const emptyHint = document.getElementById("emptyHint");
+const resBody = document.getElementById("resBody");
+let sourceType = "text";
+
+imgInput.onchange = async () => {
+  const file = imgInput.files[0];
+  if (!file) return;
+  ocrStatus.textContent = "Đang đọc chữ từ ảnh (Mistral OCR)...";
+  const fd = new FormData();
+  fd.append("file", file);
+  try {
+    const r = await fetch("/api/ocr", { method: "POST", body: fd });
+    const j = await r.json();
+    if (j.ok && j.text) {
+      textEl.value = j.text;
+      sourceType = "image_ocr";
+      ocrStatus.textContent = "Đã đọc xong và che thông tin cá nhân cơ bản. Hãy kiểm tra lại trước khi gửi.";
+    } else {
+      ocrStatus.textContent = j.error || j.detail || "Không đọc được chữ từ ảnh.";
+    }
+  } catch (err) {
+    ocrStatus.textContent = "Lỗi kết nối OCR.";
+  }
+};
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+f.onsubmit = async (e) => {
+  e.preventDefault();
+  submitBtn.disabled = true;
+  mEl.textContent = "AI đang điều tra và đối chiếu đồ thị...";
+  try {
+    const payload = {
+      text: textEl.value,
+      channel: document.getElementById("ch").value,
+      received_on: document.getElementById("d").value || null,
+      lost_money: document.getElementById("l").value === "" ? null : document.getElementById("l").value === "1",
+      source_type: sourceType,
+      adult: document.getElementById("a").checked,
+      consent: document.getElementById("k").checked
+    };
+    const r = await fetch("/api/report", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const j = await r.json();
+    if (!j.ok) {
+      mEl.textContent = j.error || j.detail || "Lỗi, kiểm tra lại nội dung.";
+      return;
+    }
+    mEl.textContent = `Đã lưu báo cáo ẩn danh #${j.report_id}. Cảm ơn bạn đã đóng góp!`;
+    renderResult(j);
+    f.reset();
+    sourceType = "text";
+    ocrStatus.textContent = "";
+  } catch (err) {
+    mEl.textContent = "Không thể kết nối máy chủ.";
+  } finally {
+    submitBtn.disabled = false;
+  }
+};
+
+function renderResult(j) {
+  emptyHint.style.display = "none";
+  resBody.style.display = "block";
+  const w = j.warning;
+  const lvlClass = w.risk_level === "high" ? "b-high" : (w.risk_level === "medium" ? "b-medium" : "b-low");
+  const lvlLabel = w.risk_level === "high" ? "RỦI RO CAO" : (w.risk_level === "medium" ? "NGHI NGỜ" : "THẤP");
+
+  const entHtml = (j.entities || []).length
+    ? j.entities.map(e => `<span class="pill">${esc(e.type)}: ${esc(e.value)}</span>`).join("")
+    : `<span class="sub">Không trích xuất được thực thể (SĐT/STK/link).</span>`;
+
+  const evHtml = (w.evidence_items || []).length
+    ? w.evidence_items.map(ev => `<div class="ev ${esc(ev.severity)}"><strong>[${esc(ev.source)}]</strong> ${esc(ev.text)}</div>`).join("")
+    : `<div class="ev info">Chưa có thực thể nào trùng khớp trong kho báo cáo hiện tại.</div>`;
+
+  const indHtml = (w.scam_indicators || []).length
+    ? `<ul>${w.scam_indicators.map(x => `<li>${esc(x)}</li>`).join("")}</ul>`
+    : "";
+
+  const acct = (j.entities || []).find(e => e.type === "account" || e.type === "phone");
+
+  resBody.innerHTML = `
+    <div style="display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin-bottom:.6rem">
+      <span class="badge ${lvlClass}">${lvlLabel}</span>
+      <span style="font-size:.86rem;color:#4b5563">Độ tin cậy ước lượng: <strong>${Math.round(w.confidence * 100)}%</strong> · Kịch bản: <code>${esc(w.scam_type)}</code></span>
+    </div>
+    <h3 style="margin:.2rem 0 .4rem;font-size:1rem">${esc(w.headline)}</h3>
+    <p style="margin:.3rem 0 .7rem">${esc(w.explanation_vi)}</p>
+    ${indHtml}
+    <div style="margin:.7rem 0"><strong>Thực thể trích xuất:</strong><br>${entHtml}</div>
+    <div style="margin:.7rem 0"><strong>Bằng chứng & Tra cứu thụ động:</strong>${evHtml}</div>
+    <div class="sim-box">
+      <div class="sim-title">Mô phỏng cảnh báo trên màn hình chuyển tiền trung tính</div>
+      <div style="font-weight:700;color:${w.risk_level === 'high' ? '#dc2626' : '#d97706'}">${esc(w.headline)}</div>
+      <div style="font-size:.88rem;margin:.35rem 0">${acct ? `Tài khoản/SĐT nhận: <strong>${esc(acct.value)}</strong>. ` : ""}${esc(w.recommended_action)}</div>
+    </div>
+    <div class="disc">${esc(w.disclaimer)}</div>
+  `;
+}
+</script>
+</body>
+</html>

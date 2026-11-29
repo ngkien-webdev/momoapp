@@ -1,0 +1,4 @@
+# Optional heavy ML packages (install locally or in GPU/Docker environment)
+paddlepaddle
+paddleocr
+sentence-transformers
