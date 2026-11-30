@@ -8,13 +8,11 @@
 
 ## Link sản phẩm & Tài khoản dùng thử
 
-* **Web App (Vercel):** https://momoapp-omega.vercel.app
-* **Demo ghép 3 mảnh đường dây:** https://momoapp-omega.vercel.app/demo
-* **Bảng điều phối Vận hành (Ops):** https://momoapp-omega.vercel.app/ops
-* **Backend API & Swagger Docs (Render):** https://momoapp-hhky.onrender.com/docs
+* **Web App chính thức:** https://momoapp-omega.vercel.app  
+  *(Từ thanh điều hướng trên trang chủ, truy cập đầy đủ các phân hệ: Kiểm tra tin & OCR, Góp tin, Demo, Bảng vận hành, Thí nghiệm E3).*
 
 ### Tài khoản dùng thử (Ban Giám Khảo)
-Dùng để đăng nhập phân hệ **Bảng vận hành** (`/ops`):
+Dùng để đăng nhập phân hệ **Bảng vận hành**:
 * **Username:** `giamkhao`
 * **Password:** `ghepmanh2026`
 
