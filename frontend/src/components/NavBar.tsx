@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShieldCheck, ArrowRight, X, Search } from "lucide-react";
 import { motion } from "framer-motion";
+import { API_URL } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
 const LINKS = [
@@ -18,6 +19,11 @@ const LINKS = [
 export function NavBar() {
   const pathname = usePathname();
   const [showBanner, setShowBanner] = useState(true);
+
+  useEffect(() => {
+    // Pre-warm Render free-tier backend as soon as any page loads
+    fetch(`${API_URL}/api/health`).catch(() => {});
+  }, []);
 
   return (
     <div className="sticky top-0 z-30">
