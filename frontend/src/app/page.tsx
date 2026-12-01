@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { API_URL, modeLabel, type EntityItem, type ReportResponse } from "@/lib/api";
 import { Badge, Button } from "@/components/ui/primitives";
+import { OcrComingSoonModal } from "@/components/ui/OcrComingSoonModal";
 import { useToast } from "@/components/ui/Toast";
 import {
   AnimatedBeamCollage,
@@ -191,6 +192,7 @@ export default function HomePage() {
   const [copiedEntityKey, setCopiedEntityKey] = useState<string | null>(null);
   const [showMasked, setShowMasked] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [ocrModalOpen, setOcrModalOpen] = useState(false);
   const [checkMode, setCheckMode] = useState<"quick" | "report">("quick");
   const [result, setResult] = useState<ReportResponse | null>(null);
   const [activeStep, setActiveStep] = useState(0);
@@ -589,7 +591,9 @@ export default function HomePage() {
                 <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#69605A]">
                   <Upload className="h-3.5 w-3.5 text-[#B3530F]" /> Tải ảnh chụp màn hình (OCR tự động)
                 </label>
-                <label
+                <button
+                  type="button"
+                  onClick={() => setOcrModalOpen(true)}
                   onDragOver={(e) => {
                     e.preventDefault();
                     setDragOver(true);
@@ -598,10 +602,9 @@ export default function HomePage() {
                   onDrop={(e) => {
                     e.preventDefault();
                     setDragOver(false);
-                    const f = e.dataTransfer.files?.[0];
-                    if (f) processOcrFile(f);
+                    setOcrModalOpen(true);
                   }}
-                  className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-xs transition ${
+                  className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-2.5 text-left text-xs transition ${
                     dragOver
                       ? "border-[#B3530F] bg-[#FEEDDC]/60 text-[#8B400E]"
                       : "border-[#D6CEC5] bg-[#FCFAF8] text-[#69605A] hover:border-[#B3530F]"
@@ -611,13 +614,7 @@ export default function HomePage() {
                     <ImagePlus className="h-4 w-4 shrink-0 text-[#B3530F]" />
                     <span>Kéo thả ảnh vào đây hoặc <strong>chọn tệp</strong> (PNG, JPG, WEBP)</span>
                   </span>
-                  <input
-                    type="file"
-                    accept="image/png,image/jpeg,image/webp"
-                    onChange={handleOcr}
-                    className="hidden"
-                  />
-                </label>
+                </button>
                 {ocrStatus && <p className="mt-1.5 text-xs font-medium text-[#B3530F]">{ocrStatus}</p>}
               </div>
 
@@ -1012,20 +1009,20 @@ export default function HomePage() {
                       {w.recommended_action}
                     </p>
                   </div>
-                  <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
                     <Button
                       type="button"
                       variant="outline"
                       onClick={copyWarningText}
-                      className="flex-1 text-xs font-semibold py-2"
+                      className="min-w-fit flex-1 whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold"
                     >
                       {copiedWarning ? (
                         <>
-                          <CheckCircle2 className="h-4 w-4 text-[#1E8547]" /> Đã sao chép nội dung cảnh báo!
+                          <CheckCircle2 className="h-4 w-4 shrink-0 text-[#1E8547]" /> Đã sao chép cảnh báo!
                         </>
                       ) : (
                         <>
-                          <Copy className="h-4 w-4 text-[#B3530F]" /> Sao chép cảnh báo
+                          <Copy className="h-4 w-4 shrink-0 text-[#B3530F]" /> Sao chép cảnh báo
                         </>
                       )}
                     </Button>
@@ -1033,9 +1030,9 @@ export default function HomePage() {
                       type="button"
                       variant="outline"
                       onClick={downloadWarningCard}
-                      className="text-xs font-semibold py-2"
+                      className="whitespace-nowrap rounded-xl px-3.5 py-2 text-xs font-semibold"
                     >
-                      <Download className="h-4 w-4 text-[#B3530F]" /> Tải thẻ ảnh
+                      <Download className="h-4 w-4 shrink-0 text-[#B3530F]" /> Tải thẻ ảnh
                     </Button>
                     {result?.readonly && (
                       <Button
@@ -1044,7 +1041,7 @@ export default function HomePage() {
                           setCheckMode("report");
                           toast("Đã chuyển sang chế độ Góp tin — tích xác nhận và bấm gửi!", "info");
                         }}
-                        className="text-xs font-semibold py-2"
+                        className="whitespace-nowrap rounded-xl px-4 py-2 text-xs font-semibold"
                       >
                         Góp tin này vào kho cảnh báo
                       </Button>
@@ -1112,6 +1109,7 @@ export default function HomePage() {
           </div>
         </div>
       </section>
+      <OcrComingSoonModal open={ocrModalOpen} onClose={() => setOcrModalOpen(false)} />
     </div>
   );
 }

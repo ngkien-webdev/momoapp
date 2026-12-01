@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { API_URL, type ReportResponse } from "@/lib/api";
 import { Button, Card } from "@/components/ui/primitives";
+import { OcrComingSoonModal } from "@/components/ui/OcrComingSoonModal";
 import { NumberTicker } from "@/components/magic/MagicEffects";
 
 const TARGET = 100;
@@ -56,6 +57,7 @@ export default function VolunteerPage() {
   const [copied, setCopied] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [dragOver, setDragOver] = useState(false);
+  const [ocrModalOpen, setOcrModalOpen] = useState(false);
 
   const loadCount = useCallback(async () => {
     try {
@@ -227,7 +229,9 @@ export default function VolunteerPage() {
               <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[#69605A]">
                 <Upload className="h-3.5 w-3.5 text-[#B3530F]" /> Có ảnh chụp màn hình? Tải lên để tự đọc chữ
               </label>
-              <label
+              <button
+                type="button"
+                onClick={() => setOcrModalOpen(true)}
                 onDragOver={(e) => {
                   e.preventDefault();
                   setDragOver(true);
@@ -236,10 +240,9 @@ export default function VolunteerPage() {
                 onDrop={(e) => {
                   e.preventDefault();
                   setDragOver(false);
-                  const f = e.dataTransfer.files?.[0];
-                  if (f) processOcrFile(f);
+                  setOcrModalOpen(true);
                 }}
-                className={`flex cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-3 text-xs transition ${
+                className={`flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl border border-dashed px-3.5 py-3 text-left text-xs transition ${
                   dragOver
                     ? "border-[#B3530F] bg-[#FEEDDC]/60 text-[#8B400E]"
                     : "border-[#D6CEC5] bg-[#FCFAF8] text-[#69605A] hover:border-[#B3530F]"
@@ -249,13 +252,7 @@ export default function VolunteerPage() {
                   <ImagePlus className="h-4 w-4 shrink-0 text-[#B3530F]" />
                   <span>Kéo thả ảnh chụp màn hình hoặc <strong>chọn tệp</strong></span>
                 </span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleOcr}
-                  className="hidden"
-                />
-              </label>
+              </button>
               {ocrStatus && <p className="mt-1.5 text-xs font-medium text-[#B3530F]">{ocrStatus}</p>}
             </div>
 
@@ -370,6 +367,7 @@ export default function VolunteerPage() {
           </div>
         ))}
       </div>
+      <OcrComingSoonModal open={ocrModalOpen} onClose={() => setOcrModalOpen(false)} />
     </div>
   );
 }
