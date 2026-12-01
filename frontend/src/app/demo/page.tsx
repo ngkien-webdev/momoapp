@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   GitMerge,
@@ -105,6 +105,20 @@ export default function DemoPage() {
   const [loading, setLoading] = useState(false);
   const [res, setRes] = useState<DemoResult | null>(null);
   const [stage, setStage] = useState<number>(1);
+  const graphRef = useRef<HTMLDivElement>(null);
+  const comparisonRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!res) return;
+    const timer = setTimeout(() => {
+      if (stage === 4) {
+        graphRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      } else if (stage === 5) {
+        comparisonRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }, 120);
+    return () => clearTimeout(timer);
+  }, [stage, res]);
 
   const runMerge = useCallback(async (currentMsgs: string[]) => {
     setEditingIdx(null);
@@ -386,6 +400,7 @@ export default function DemoPage() {
       <AnimatePresence>
         {res && stage >= 3 && (
           <motion.div
+            ref={graphRef}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4 }}
@@ -427,6 +442,7 @@ export default function DemoPage() {
       <AnimatePresence>
         {res && stage >= 5 && (
           <motion.div
+            ref={comparisonRef}
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
             className="grid gap-4 md:grid-cols-2"
