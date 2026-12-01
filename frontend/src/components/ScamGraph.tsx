@@ -235,8 +235,11 @@ export function ScamGraph({
         <Background gap={22} color="#E8E3DD" />
         <Controls />
         <MiniMap
+          position="top-right"
           zoomable
           pannable
+          style={{ width: 96, height: 64 }}
+          className="!m-2.5 overflow-hidden rounded-lg border border-[#E8E3DD] opacity-85 shadow-sm transition hover:opacity-100"
           nodeColor={(n) =>
             String(n.style?.background || "") === "#B3530F"
               ? "#B3530F"
