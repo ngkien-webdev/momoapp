@@ -80,7 +80,7 @@ export function Footer() {
 
         <div className="mt-8 flex flex-wrap items-center justify-between gap-2 border-t border-[#E8E3DD] pt-6 text-[11px] text-[#7A726D]">
           <span>© 2026 Ghép Mảnh — MoMo Tech Contest 2026</span>
-          <span>LangGraph · Mistral AI · Presidio · NetworkX · RapidFuzz</span>
+          <span>LangGraph · Presidio · NetworkX · RapidFuzz</span>
         </div>
       </div>
     </footer>
